@@ -197,7 +197,7 @@ public class BonCommandeService {
 
         // << ACL : bypass admin
         if (SecurityUtils.hasCurrentUserThisAuthority(AuthoritiesConstants.ADMIN)) {
-            return bonCommandeRepository.findAllBySearch(term, pageable).map(bonCommandeMapper::toDto);
+            return withPermissionsBatch(bonCommandeRepository.findAllBySearch(term, pageable).map(bonCommandeMapper::toDto));
         }
 
         // << ACL : seulement les bons de commande accessibles (filtrage en base, pagination préservée)
@@ -205,7 +205,24 @@ public class BonCommandeService {
         if (sidIds.isEmpty()) {
             return Page.empty(pageable);
         }
-        return bonCommandeRepository.findAccessibleBySearch(sidIds, term, pageable).map(bonCommandeMapper::toDto);
+        return withPermissionsBatch(bonCommandeRepository.findAccessibleBySearch(sidIds, term, pageable).map(bonCommandeMapper::toDto));
+    }
+
+    private Page<BonCommandeDTO> withPermissionsBatch(Page<BonCommandeDTO> page) {
+        List<BonCommandeDTO> content = page.getContent();
+        if (content.isEmpty()) {
+            return page;
+        }
+        List<Long> ids = content.stream().map(BonCommandeDTO::getId).filter(java.util.Objects::nonNull).collect(Collectors.toList());
+        java.util.Map<Long, boolean[]> perms = aclUtilService.resolvePermissionsBatch(OBJECT_TYPE, ids);
+        for (BonCommandeDTO dto : content) {
+            boolean[] flags = perms.get(dto.getId());
+            if (flags != null) {
+                dto.setCanRead(flags[0]);
+                dto.setCanWrite(flags[1]);
+            }
+        }
+        return page;
     }
 
     private Specification<BonCommande> buildSearchSpecification(String search) {
