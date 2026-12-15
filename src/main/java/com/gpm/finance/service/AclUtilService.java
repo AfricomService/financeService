@@ -5,6 +5,7 @@ import com.gpm.finance.domain.AclSid;
 import com.gpm.finance.domain.enumeration.AclPermission;
 import com.gpm.finance.repository.AclEntryRepository;
 import com.gpm.finance.repository.AclSidRepository;
+import com.gpm.finance.security.AuthoritiesConstants;
 import com.gpm.finance.security.SecurityUtils;
 import java.io.Serializable;
 import java.util.*;
@@ -52,17 +53,19 @@ public class AclUtilService {
             });
     }
 
-    /** All SIDs that represent the current user: his USER sid + one sid per role. */
+    /** All SIDs that represent the current user: his USER sid (read-only lookup). */
     @Transactional(readOnly = true)
     public List<AclSid> getCurrentUserSids() {
-        List<AclSid> sids = new ArrayList<>();
-
-        SecurityUtils.getCurrentUserLogin().map(login -> getOrCreateSid(SID_USER, login)).ifPresent(sids::add);
-
-        //        SecurityUtils.getCurrentUserAuthorities()
-        //            .forEach(auth -> sids.add(getOrCreateSid(SID_ROLE, auth)));
-
-        return sids;
+        Optional<String> loginOpt = SecurityUtils.getCurrentUserLogin().map(String::trim).filter(s -> !s.isEmpty());
+        if (loginOpt.isEmpty()) {
+            return Collections.emptyList();
+        }
+        String rawLogin = loginOpt.get();
+        String normalizedLogin = rawLogin.toLowerCase(Locale.ROOT);
+        Set<String> userValues = new LinkedHashSet<>();
+        userValues.add(normalizedLogin);
+        userValues.add(rawLogin);
+        return aclSidRepository.findBySidTypeAndSidValueIn(SID_USER, userValues);
     }
 
     // ---------------------------------------------------------------------
@@ -146,9 +149,12 @@ public class AclUtilService {
     // CHECK
     // ---------------------------------------------------------------------
 
-    /** Does the CURRENT user have this permission on this object? (USER sid + ROLE sids) */
+    /** Does the CURRENT user have this permission on this object? (USER sid + ROLE_ADMIN bypass) */
     @Transactional(readOnly = true)
     public boolean hasPermission(String objectType, Long objectId, AclPermission permission) {
+        if (SecurityUtils.hasCurrentUserThisAuthority(AuthoritiesConstants.ADMIN)) {
+            return true;
+        }
         List<Long> sidIds = getCurrentUserSids().stream().map(AclSid::getId).collect(Collectors.toList());
         if (sidIds.isEmpty()) return false;
 
@@ -180,6 +186,47 @@ public class AclUtilService {
 
     public boolean canWrite(String objectType, Long objectId) {
         return hasPermission(objectType, objectId, AclPermission.WRITE);
+    }
+
+    /**
+     * Batch-resolves [canRead, canWrite] flags for the given object IDs in at most two queries.
+     */
+    @Transactional(readOnly = true)
+    public Map<Long, boolean[]> resolvePermissionsBatch(String objectType, Collection<Long> objectIds) {
+        if (objectIds == null || objectIds.isEmpty()) {
+            return Collections.emptyMap();
+        }
+        Map<Long, boolean[]> result = new LinkedHashMap<>();
+        boolean isAdmin = SecurityUtils.hasCurrentUserThisAuthority(AuthoritiesConstants.ADMIN);
+        for (Long id : objectIds) {
+            if (id != null) {
+                result.put(id, new boolean[] { isAdmin, isAdmin });
+            }
+        }
+        if (isAdmin || result.isEmpty()) {
+            return result;
+        }
+
+        List<Long> sidIds = getCurrentUserSids().stream().map(AclSid::getId).collect(Collectors.toList());
+        if (sidIds.isEmpty()) {
+            return result;
+        }
+
+        for (AclEntry entry : aclEntryRepository.findByObjectTypeAndObjectIdInAndSidIdIn(objectType, result.keySet(), sidIds)) {
+            boolean[] flags = result.get(entry.getObjectId());
+            if (flags == null) {
+                continue;
+            }
+            boolean write = Boolean.TRUE.equals(entry.getCanWrite());
+            boolean read = Boolean.TRUE.equals(entry.getCanRead()) || write;
+            if (read) {
+                flags[0] = true;
+            }
+            if (write) {
+                flags[1] = true;
+            }
+        }
+        return result;
     }
 
     // ---------------------------------------------------------------------

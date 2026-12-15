@@ -187,14 +187,31 @@ public class OtExterneService {
 
         // << ACL : bypass admin
         if (SecurityUtils.hasCurrentUserThisAuthority(AuthoritiesConstants.ADMIN)) {
-            return otExterneRepository.searchAll(statutParam, term, ids, pageable).map(otExterneMapper::toDto);
+            return withPermissionsBatch(otExterneRepository.searchAll(statutParam, term, ids, pageable).map(otExterneMapper::toDto));
         }
 
         List<Long> sidIds = aclUtilService.getCurrentUserSids().stream().map(AclSid::getId).collect(Collectors.toList());
         if (sidIds.isEmpty()) {
             return Page.empty(pageable);
         }
-        return otExterneRepository.searchAccessible(statutParam, term, ids, sidIds, pageable).map(otExterneMapper::toDto);
+        return withPermissionsBatch(otExterneRepository.searchAccessible(statutParam, term, ids, sidIds, pageable).map(otExterneMapper::toDto));
+    }
+
+    private Page<OtExterneDTO> withPermissionsBatch(Page<OtExterneDTO> page) {
+        List<OtExterneDTO> content = page.getContent();
+        if (content.isEmpty()) {
+            return page;
+        }
+        List<Long> ids = content.stream().map(OtExterneDTO::getId).filter(java.util.Objects::nonNull).collect(Collectors.toList());
+        java.util.Map<Long, boolean[]> perms = aclUtilService.resolvePermissionsBatch(OBJECT_TYPE, ids);
+        for (OtExterneDTO dto : content) {
+            boolean[] flags = perms.get(dto.getId());
+            if (flags != null) {
+                dto.setCanRead(flags[0]);
+                dto.setCanWrite(flags[1]);
+            }
+        }
+        return page;
     }
 
     /**
