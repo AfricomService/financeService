@@ -5,7 +5,9 @@ import com.gpm.finance.repository.PhaseOtRepository;
 import com.gpm.finance.service.dto.PhaseOtDTO;
 import com.gpm.finance.service.mapper.PhaseOtMapper;
 import com.gpm.finance.web.rest.errors.BadRequestAlertException;
+import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 import javax.persistence.EntityNotFoundException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -132,6 +134,18 @@ public class PhaseOtService {
     public Page<PhaseOtDTO> findAll(Pageable pageable) {
         log.debug("Request to get all PhaseOts");
         return phaseOtRepository.findAll(pageable).map(phaseOtMapper::toDto);
+    }
+
+    /**
+     * Get phaseOts matching the given ids.
+     */
+    @Transactional(readOnly = true)
+    public List<PhaseOtDTO> findByIds(List<Long> ids) {
+        log.debug("Request to get PhaseOts by ids : {}", ids);
+        if (ids == null || ids.isEmpty()) {
+            return List.of();
+        }
+        return phaseOtRepository.findAllById(ids).stream().map(phaseOtMapper::toDto).collect(Collectors.toList());
     }
 
     /**

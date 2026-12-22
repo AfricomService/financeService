@@ -14,7 +14,6 @@ import org.hibernate.annotations.CacheConcurrencyStrategy;
 @Entity
 @Table(name = "ot_externe")
 @Cache(usage = CacheConcurrencyStrategy.READ_WRITE)
-@SuppressWarnings("common-java:DuplicatedBlocks")
 public class OtExterne implements Serializable {
 
     private static final long serialVersionUID = 1L;
@@ -75,6 +74,9 @@ public class OtExterne implements Serializable {
 
     @Column(name = "modele_ot_id")
     private Long modeleOtId;
+
+    @Column(name = "date_debut")
+    private ZonedDateTime dateDebut;
 
     // jhipster-needle-entity-add-field - JHipster will add fields here
 
@@ -273,6 +275,19 @@ public class OtExterne implements Serializable {
         this.modeleOtId = modeleOtId;
     }
 
+    public ZonedDateTime getDateDebut() {
+        return this.dateDebut;
+    }
+
+    public OtExterne dateDebut(ZonedDateTime dateDebut) {
+        this.setDateDebut(dateDebut);
+        return this;
+    }
+
+    public void setDateDebut(ZonedDateTime dateDebut) {
+        this.dateDebut = dateDebut;
+    }
+
     // jhipster-needle-entity-add-getters-setters - JHipster will add getters and setters here
 
     @Override
@@ -311,6 +326,7 @@ public class OtExterne implements Serializable {
             ", lieu='" + getLieu() + "'" +
             ", responsableId=" + getResponsableId() +
             ", modeleOtId=" + getModeleOtId() +
+            ", dateDebut='" + getDateDebut() + "'" +
             "}";
     }
 }

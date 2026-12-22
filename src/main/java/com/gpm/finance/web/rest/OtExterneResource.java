@@ -4,6 +4,7 @@ import com.gpm.finance.domain.enumeration.StatutOtExterne;
 import com.gpm.finance.repository.OtExterneRepository;
 import com.gpm.finance.service.OtExterneService;
 import com.gpm.finance.service.dto.OtExterneDTO;
+import com.gpm.finance.service.dto.PhaseOtDTO;
 import com.gpm.finance.web.rest.errors.BadRequestAlertException;
 import java.net.URI;
 import java.net.URISyntaxException;
@@ -179,6 +180,40 @@ public class OtExterneResource {
         Page<OtExterneDTO> page = otExterneService.findByModeleOt(modeleOtId, search, pageable);
         HttpHeaders headers = PaginationUtil.generatePaginationHttpHeaders(ServletUriComponentsBuilder.fromCurrentRequest(), page);
         return ResponseEntity.ok().headers(headers).body(page.getContent());
+    }
+
+    /**
+     * {@code GET  /ot-externes/by-affaire/:affaireId} : OT externes d'une affaire et d'un statut (défaut ExecutionDesTravaux), avec ACL.
+     */
+    @GetMapping("/ot-externes/by-affaire/{affaireId}")
+    public ResponseEntity<List<OtExterneDTO>> getOtExternesByAffaire(
+        @PathVariable Long affaireId,
+        @RequestParam(value = "statut", required = false, defaultValue = "ExecutionDesTravaux") StatutOtExterne statut,
+        @RequestParam(value = "search", required = false, defaultValue = "") String search,
+        @org.springdoc.api.annotations.ParameterObject Pageable pageable
+    ) {
+        log.debug("REST request to get OtExternes by affaireId : {} and statut : {}", affaireId, statut);
+        Page<OtExterneDTO> page = otExterneService.findByAffaire(affaireId, statut, search, pageable);
+        HttpHeaders headers = PaginationUtil.generatePaginationHttpHeaders(ServletUriComponentsBuilder.fromCurrentRequest(), page);
+        return ResponseEntity.ok().headers(headers).body(page.getContent());
+    }
+
+    /**
+     * {@code GET  /ot-externes/:id/phases} : get the ordered PhaseOts associated with the OtExterne's model.
+     */
+    @GetMapping("/ot-externes/{id}/phases")
+    public ResponseEntity<List<PhaseOtDTO>> getOtExternePhases(@PathVariable Long id) {
+        log.debug("REST request to get PhaseOts for OtExterne : {}", id);
+        return ResponseUtil.wrapOrNotFound(otExterneService.findPhasesByOtExterneId(id));
+    }
+
+    /**
+     * {@code GET  /ot-externes/:id/can-write} : check if current user can write (or is ADMIN) on the OtExterne.
+     */
+    @GetMapping("/ot-externes/{id}/can-write")
+    public ResponseEntity<Boolean> canWriteOtExterne(@PathVariable Long id) {
+        log.debug("REST request to check write permission for OtExterne : {}", id);
+        return ResponseUtil.wrapOrNotFound(otExterneService.canWrite(id));
     }
 
     /**

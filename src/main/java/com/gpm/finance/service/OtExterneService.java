@@ -11,6 +11,7 @@ import com.gpm.finance.repository.OtExterneRepository;
 import com.gpm.finance.security.AuthoritiesConstants;
 import com.gpm.finance.security.SecurityUtils;
 import com.gpm.finance.service.dto.OtExterneDTO;
+import com.gpm.finance.service.dto.PhaseOtDTO;
 import com.gpm.finance.service.mapper.OtExterneMapper;
 import java.time.Instant;
 import java.util.List;
@@ -45,18 +46,22 @@ public class OtExterneService {
 
     private final OtExterneAutreResponsableRepository otExterneAutreResponsableRepository;
 
+    private final ModelPhaseOTService modelPhaseOTService;
+
     public OtExterneService(
         OtExterneRepository otExterneRepository,
         OtExterneMapper otExterneMapper,
         AclUtilService aclUtilService,
         UserContactRestClient userContactRestClient,
-        OtExterneAutreResponsableRepository otExterneAutreResponsableRepository
+        OtExterneAutreResponsableRepository otExterneAutreResponsableRepository,
+        ModelPhaseOTService modelPhaseOTService
     ) {
         this.otExterneRepository = otExterneRepository;
         this.otExterneMapper = otExterneMapper;
         this.aclUtilService = aclUtilService;
         this.userContactRestClient = userContactRestClient;
         this.otExterneAutreResponsableRepository = otExterneAutreResponsableRepository;
+        this.modelPhaseOTService = modelPhaseOTService;
     }
 
     /**
@@ -251,6 +256,56 @@ public class OtExterneService {
         return otExterneRepository
             .findAccessibleByModeleOtIdAndSearch(modeleOtId, term, sidIds, pageable)
             .map(otExterneMapper::toDto);
+    }
+
+    /**
+     * Get the otExternes of a given Affaire (affaireId) and statut (defaults to ExecutionDesTravaux),
+     * filtered by reference, with ACL.
+     */
+    @Transactional(readOnly = true)
+    public Page<OtExterneDTO> findByAffaire(Long affaireId, StatutOtExterne statut, String search, Pageable pageable) {
+        log.debug("Request to get OtExternes by affaireId : {}, statut : {}", affaireId, statut);
+        StatutOtExterne effectiveStatut = statut != null ? statut : StatutOtExterne.ExecutionDesTravaux;
+        String term = search == null ? "" : search.trim();
+
+        if (SecurityUtils.hasCurrentUserThisAuthority(AuthoritiesConstants.ADMIN)) {
+            return otExterneRepository
+                .findByAffaireIdAndStatutAndSearch(affaireId, effectiveStatut, term, pageable)
+                .map(otExterneMapper::toDto);
+        }
+
+        List<Long> sidIds = aclUtilService.getCurrentUserSids().stream().map(AclSid::getId).collect(Collectors.toList());
+        if (sidIds.isEmpty()) {
+            return Page.empty(pageable);
+        }
+        return otExterneRepository
+            .findAccessibleByAffaireIdAndStatutAndSearch(affaireId, effectiveStatut, term, sidIds, pageable)
+            .map(otExterneMapper::toDto);
+    }
+
+    /**
+     * Get the ordered PhaseOts attached to the ModelPhaseOT of the given OtExterne.
+     */
+    @Transactional(readOnly = true)
+    public Optional<List<PhaseOtDTO>> findPhasesByOtExterneId(Long otExterneId) {
+        log.debug("Request to get PhaseOts for OtExterne : {}", otExterneId);
+        return otExterneRepository
+            .findById(otExterneId)
+            .map(ot -> ot.getModeleOtId() == null ? List.of() : modelPhaseOTService.findPhasesByModelId(ot.getModeleOtId()));
+    }
+
+    /**
+     * Check whether the current user has WRITE permission (or ROLE_ADMIN) on the given OtExterne.
+     */
+    @Transactional(readOnly = true)
+    public Optional<Boolean> canWrite(Long id) {
+        log.debug("Request to check write permission on OtExterne : {}", id);
+        if (!otExterneRepository.existsById(id)) {
+            return Optional.empty();
+        }
+        boolean allowed =
+            SecurityUtils.hasCurrentUserThisAuthority(AuthoritiesConstants.ADMIN) || aclUtilService.canWrite(OBJECT_TYPE, id);
+        return Optional.of(allowed);
     }
 
     /**
