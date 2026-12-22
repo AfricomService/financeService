@@ -208,6 +208,15 @@ public class OtExterneResource {
     }
 
     /**
+     * {@code GET  /ot-externes/:id/can-write} : check if current user can write (or is ADMIN) on the OtExterne.
+     */
+    @GetMapping("/ot-externes/{id}/can-write")
+    public ResponseEntity<Boolean> canWriteOtExterne(@PathVariable Long id) {
+        log.debug("REST request to check write permission for OtExterne : {}", id);
+        return ResponseUtil.wrapOrNotFound(otExterneService.canWrite(id));
+    }
+
+    /**
      * {@code GET  /ot-externes/:id} : get the "id" otExterne.
      *
      * @param id the id of the otExterneDTO to retrieve.

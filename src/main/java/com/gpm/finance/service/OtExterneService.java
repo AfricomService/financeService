@@ -295,6 +295,20 @@ public class OtExterneService {
     }
 
     /**
+     * Check whether the current user has WRITE permission (or ROLE_ADMIN) on the given OtExterne.
+     */
+    @Transactional(readOnly = true)
+    public Optional<Boolean> canWrite(Long id) {
+        log.debug("Request to check write permission on OtExterne : {}", id);
+        if (!otExterneRepository.existsById(id)) {
+            return Optional.empty();
+        }
+        boolean allowed =
+            SecurityUtils.hasCurrentUserThisAuthority(AuthoritiesConstants.ADMIN) || aclUtilService.canWrite(OBJECT_TYPE, id);
+        return Optional.of(allowed);
+    }
+
+    /**
      * Get one otExterne by id.
      *
      * @param id the id of the entity.
