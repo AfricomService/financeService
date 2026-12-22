@@ -11,6 +11,7 @@ import com.gpm.finance.repository.OtExterneRepository;
 import com.gpm.finance.security.AuthoritiesConstants;
 import com.gpm.finance.security.SecurityUtils;
 import com.gpm.finance.service.dto.OtExterneDTO;
+import com.gpm.finance.service.dto.PhaseOtDTO;
 import com.gpm.finance.service.mapper.OtExterneMapper;
 import java.time.Instant;
 import java.util.List;
@@ -45,18 +46,22 @@ public class OtExterneService {
 
     private final OtExterneAutreResponsableRepository otExterneAutreResponsableRepository;
 
+    private final ModelPhaseOTService modelPhaseOTService;
+
     public OtExterneService(
         OtExterneRepository otExterneRepository,
         OtExterneMapper otExterneMapper,
         AclUtilService aclUtilService,
         UserContactRestClient userContactRestClient,
-        OtExterneAutreResponsableRepository otExterneAutreResponsableRepository
+        OtExterneAutreResponsableRepository otExterneAutreResponsableRepository,
+        ModelPhaseOTService modelPhaseOTService
     ) {
         this.otExterneRepository = otExterneRepository;
         this.otExterneMapper = otExterneMapper;
         this.aclUtilService = aclUtilService;
         this.userContactRestClient = userContactRestClient;
         this.otExterneAutreResponsableRepository = otExterneAutreResponsableRepository;
+        this.modelPhaseOTService = modelPhaseOTService;
     }
 
     /**
@@ -276,6 +281,17 @@ public class OtExterneService {
         return otExterneRepository
             .findAccessibleByAffaireIdAndStatutAndSearch(affaireId, effectiveStatut, term, sidIds, pageable)
             .map(otExterneMapper::toDto);
+    }
+
+    /**
+     * Get the ordered PhaseOts attached to the ModelPhaseOT of the given OtExterne.
+     */
+    @Transactional(readOnly = true)
+    public Optional<List<PhaseOtDTO>> findPhasesByOtExterneId(Long otExterneId) {
+        log.debug("Request to get PhaseOts for OtExterne : {}", otExterneId);
+        return otExterneRepository
+            .findById(otExterneId)
+            .map(ot -> ot.getModeleOtId() == null ? List.of() : modelPhaseOTService.findPhasesByModelId(ot.getModeleOtId()));
     }
 
     /**

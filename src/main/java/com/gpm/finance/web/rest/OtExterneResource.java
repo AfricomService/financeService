@@ -4,6 +4,7 @@ import com.gpm.finance.domain.enumeration.StatutOtExterne;
 import com.gpm.finance.repository.OtExterneRepository;
 import com.gpm.finance.service.OtExterneService;
 import com.gpm.finance.service.dto.OtExterneDTO;
+import com.gpm.finance.service.dto.PhaseOtDTO;
 import com.gpm.finance.web.rest.errors.BadRequestAlertException;
 import java.net.URI;
 import java.net.URISyntaxException;
@@ -195,6 +196,15 @@ public class OtExterneResource {
         Page<OtExterneDTO> page = otExterneService.findByAffaire(affaireId, statut, search, pageable);
         HttpHeaders headers = PaginationUtil.generatePaginationHttpHeaders(ServletUriComponentsBuilder.fromCurrentRequest(), page);
         return ResponseEntity.ok().headers(headers).body(page.getContent());
+    }
+
+    /**
+     * {@code GET  /ot-externes/:id/phases} : get the ordered PhaseOts associated with the OtExterne's model.
+     */
+    @GetMapping("/ot-externes/{id}/phases")
+    public ResponseEntity<List<PhaseOtDTO>> getOtExternePhases(@PathVariable Long id) {
+        log.debug("REST request to get PhaseOts for OtExterne : {}", id);
+        return ResponseUtil.wrapOrNotFound(otExterneService.findPhasesByOtExterneId(id));
     }
 
     /**
