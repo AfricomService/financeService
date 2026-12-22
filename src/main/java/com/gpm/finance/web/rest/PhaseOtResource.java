@@ -190,6 +190,15 @@ public class PhaseOtResource {
     }
 
     /**
+     * {@code GET  /phase-ots/by-ids} : get phaseOts by ids.
+     */
+    @GetMapping("/phase-ots/by-ids")
+    public ResponseEntity<List<PhaseOtDTO>> getPhaseOtsByIds(@RequestParam("ids") List<Long> ids) {
+        log.debug("REST request to get PhaseOts by ids : {}", ids);
+        return ResponseEntity.ok(phaseOtService.findByIds(ids));
+    }
+
+    /**
      * {@code GET  /phase-ots/:id} : get the "id" phaseOt.
      *
      * @param id the id of the phaseOtDTO to retrieve.

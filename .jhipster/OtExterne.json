@@ -67,6 +67,11 @@
     {
       "fieldName": "modeleOtId",
       "fieldType": "Long"
+    },
+    {
+      "fieldName": "dateDebut",
+      "fieldType": "ZonedDateTime",
+      "fieldValidateRules": ["required"]
     }
   ],
   "fluentMethods": true,

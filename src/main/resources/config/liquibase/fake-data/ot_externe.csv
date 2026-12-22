@@ -1,11 +1,11 @@
-id;reference;statut;affaire_id;client_id;created_at;updated_at;created_by;created_by_user_login;updated_by;updated_by_user_login;bon_commande_id;lieu;responsable_id;modele_ot_id
-1;Avon copy;Fin;33094;24446;2026-03-12T10:51:09;2026-03-11T14:47:43;infrastructures;Metal Grocery Shoes;Tasty;Alabama paradigms compressing;95045;protocol;44122;43011
-2;Chicken expedite;Creation;92360;68829;2026-03-11T17:21:04;2026-03-12T12:13:15;viral Union Officer;Malta Card deposit;Architect;deposit;54379;set;52467;46053
-3;Haven;Fin;33881;11387;2026-03-12T05:01:08;2026-03-12T11:39:52;Denar implementation Polarised;Alaska maroon;directional;AI;783;open-source Hryvnia Borders;74583;20992
-4;Implementation indexing hierarchy;Paiement;2315;43817;2026-03-11T19:57:13;2026-03-12T08:29:53;Coves reinvent Clothing;1080p;connect;Customizable connecting Ethiopia;67803;Refined Electronics;399;20395
-5;panel;Paiement;21347;6028;2026-03-11T19:35:07;2026-03-12T03:45:06;Applications up reintermediate;Soft Comoros digital;Garden connect;Fresh Handcrafted state;94369;Poland Platinum;49774;74148
-6;Grocery;Paiement;59716;74689;2026-03-12T12:11:54;2026-03-11T21:31:00;Puerto;Gorgeous;viral;Aruba action-items grow;54860;Engineer XSS Berkshire;3102;19440
-7;overriding Account tangible;Creation;91292;12317;2026-03-12T09:43:20;2026-03-11T13:31:43;Missouri GB Convertible;parse empower transmitting;grey Associate;platforms optimize;51290;Islands monetize Health;60445;4775
-8;parse Rubber Steel;Fin;36781;69511;2026-03-11T15:28:15;2026-03-11T23:07:13;lavender Mountain Streamlined;navigating Cheese hub;Computers;RSS Legacy;71544;supply-chains Cook copy;42915;1026
-9;Fresh;Paiement;94524;44181;2026-03-12T09:41:19;2026-03-11T21:42:42;Territory;Oklahoma Lane enable;approach;Corporate Sleek niches;13825;monitor;27466;67449
-10;Group focus;EnCours;38091;27809;2026-03-12T06:57:38;2026-03-12T05:37:58;Wooden;Hills Handmade;hacking De-engineered French;sensor;93357;Tenge Director;9454;81044
+id;reference;statut;affaire_id;client_id;created_at;updated_at;created_by;created_by_user_login;updated_by;updated_by_user_login;bon_commande_id;lieu;responsable_id;modele_ot_id;date_debut
+1;Avon copy;Fin;33094;24446;2026-03-12T10:51:09;2026-03-11T14:47:43;infrastructures;Metal Grocery Shoes;Tasty;Alabama paradigms compressing;95045;protocol;44122;43011;2026-03-12T04:56:43
+2;Chair;Paiement;39385;63548;2026-03-12T12:18:24;2026-03-12T11:08:26;Uganda cross-platform Division;Officer;Malta Card deposit;Architect;28491;Tasty orange;66221;52467;2026-03-12T02:19:29
+3;Haven;Fin;33881;11387;2026-03-12T05:01:08;2026-03-12T11:39:52;Denar implementation Polarised;Alaska maroon;directional;AI;783;open-source Hryvnia Borders;74583;20992;2026-03-11T17:41:28
+4;pink Bedfordshire Shores;Creation;43817;72599;2026-03-12T08:29:53;2026-03-11T19:53:47;Plastic gold;Wooden quantify connect;Customizable connecting Ethiopia;revolutionary Branch back;13961;Fresh green innovate;47227;46833;2026-03-11T17:07:37
+5;withdrawal;Fin;92970;12263;2026-03-11T18:30:25;2026-03-11T14:53:13;pink tan;vertical;Fresh XML;Data state Markets;71305;Platinum Buckinghamshire;1382;41372;2026-03-11T22:11:45
+6;Credit deposit;Paiement;38018;2588;2026-03-12T11:49:18;2026-03-12T07:32:51;Electronics viral generate;action-items grow;matrix transition;Berkshire;3102;Internal;90079;62090;2026-03-12T11:54:12
+7;tangible Keyboard;Fin;55645;48192;2026-03-11T15:35:06;2026-03-11T16:47:17;Branding;input Junctions Fresh;Comoros Industrial;Iraq;34746;Ergonomic haptic;94323;40319;2026-03-12T05:26:26
+8;Health Account parse;Creation;27833;56328;2026-03-12T09:15:48;2026-03-12T03:00:13;Sports;of hacking;Mountain Streamlined optical;Cheese hub Small;59072;RSS Legacy;71544;94949;2026-03-12T02:53:56
+9;Orchard users;Paiement;42915;1026;2026-03-12T05:46:54;2026-03-12T10:28:07;front-end platforms Salad;sensor convergence;Money;object-oriented;16345;Sleek;44099;38404;2026-03-11T19:50:36
+10;Handmade;Paiement;27466;67449;2026-03-11T22:28:24;2026-03-11T14:17:38;Market violet;eco-centric;Refined;mission-critical transmitter;82250;Concrete;70220;55089;2026-03-12T06:11:39
