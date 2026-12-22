@@ -3,7 +3,7 @@
     xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
     xmlns:ext="http://www.liquibase.org/xml/ns/dbchangelog-ext"
     xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.6.xsd
                         http://www.liquibase.org/xml/ns/dbchangelog-ext http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-ext.xsd">
 
     <!--
@@ -56,10 +56,14 @@
             <column name="modele_ot_id" type="bigint">
                 <constraints nullable="true" />
             </column>
+            <column name="date_debut" type="${datetimeType}">
+                <constraints nullable="false" />
+            </column>
             <!-- jhipster-needle-liquibase-add-column - JHipster will add columns here -->
         </createTable>
         <dropDefaultValue tableName="ot_externe" columnName="created_at" columnDataType="${datetimeType}"/>
         <dropDefaultValue tableName="ot_externe" columnName="updated_at" columnDataType="${datetimeType}"/>
+        <dropDefaultValue tableName="ot_externe" columnName="date_debut" columnDataType="${datetimeType}"/>
     </changeSet>
 
     <!-- jhipster-needle-liquibase-add-changeset - JHipster will add changesets here -->
@@ -93,6 +97,7 @@
             <column name="lieu" type="string"/>
             <column name="responsable_id" type="numeric"/>
             <column name="modele_ot_id" type="numeric"/>
+            <column name="date_debut" type="date"/>
             <!-- jhipster-needle-liquibase-add-loadcolumn - JHipster (and/or extensions) can add load columns here -->
         </loadData>
     </changeSet>

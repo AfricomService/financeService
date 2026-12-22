@@ -45,7 +45,11 @@ public class OtExterneDTO implements Serializable {
     private String lieu;
 
     private Long responsableId;
+
     private Long modeleOtId;
+
+    @NotNull
+    private ZonedDateTime dateDebut;
 
     private boolean canWrite;
     private boolean canRead;
@@ -64,14 +68,6 @@ public class OtExterneDTO implements Serializable {
 
     public void setCanRead(boolean canRead) {
         this.canRead = canRead;
-    }
-
-    public Long getModeleOtId() {
-        return modeleOtId;
-    }
-
-    public void setModeleOtId(Long modeleOtId) {
-        this.modeleOtId = modeleOtId;
     }
 
     public Long getId() {
@@ -186,6 +182,22 @@ public class OtExterneDTO implements Serializable {
         this.responsableId = responsableId;
     }
 
+    public Long getModeleOtId() {
+        return modeleOtId;
+    }
+
+    public void setModeleOtId(Long modeleOtId) {
+        this.modeleOtId = modeleOtId;
+    }
+
+    public ZonedDateTime getDateDebut() {
+        return dateDebut;
+    }
+
+    public void setDateDebut(ZonedDateTime dateDebut) {
+        this.dateDebut = dateDebut;
+    }
+
     @Override
     public boolean equals(Object o) {
         if (this == o) {
@@ -225,6 +237,8 @@ public class OtExterneDTO implements Serializable {
             ", bonCommandeId=" + getBonCommandeId() +
             ", lieu='" + getLieu() + "'" +
             ", responsableId=" + getResponsableId() +
+            ", modeleOtId=" + getModeleOtId() +
+            ", dateDebut='" + getDateDebut() + "'" +
             "}";
     }
 }
