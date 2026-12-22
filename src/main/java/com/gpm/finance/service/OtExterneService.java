@@ -254,6 +254,31 @@ public class OtExterneService {
     }
 
     /**
+     * Get the otExternes of a given Affaire (affaireId) and statut (defaults to ExecutionDesTravaux),
+     * filtered by reference, with ACL.
+     */
+    @Transactional(readOnly = true)
+    public Page<OtExterneDTO> findByAffaire(Long affaireId, StatutOtExterne statut, String search, Pageable pageable) {
+        log.debug("Request to get OtExternes by affaireId : {}, statut : {}", affaireId, statut);
+        StatutOtExterne effectiveStatut = statut != null ? statut : StatutOtExterne.ExecutionDesTravaux;
+        String term = search == null ? "" : search.trim();
+
+        if (SecurityUtils.hasCurrentUserThisAuthority(AuthoritiesConstants.ADMIN)) {
+            return otExterneRepository
+                .findByAffaireIdAndStatutAndSearch(affaireId, effectiveStatut, term, pageable)
+                .map(otExterneMapper::toDto);
+        }
+
+        List<Long> sidIds = aclUtilService.getCurrentUserSids().stream().map(AclSid::getId).collect(Collectors.toList());
+        if (sidIds.isEmpty()) {
+            return Page.empty(pageable);
+        }
+        return otExterneRepository
+            .findAccessibleByAffaireIdAndStatutAndSearch(affaireId, effectiveStatut, term, sidIds, pageable)
+            .map(otExterneMapper::toDto);
+    }
+
+    /**
      * Get one otExterne by id.
      *
      * @param id the id of the entity.

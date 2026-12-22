@@ -182,6 +182,22 @@ public class OtExterneResource {
     }
 
     /**
+     * {@code GET  /ot-externes/by-affaire/:affaireId} : OT externes d'une affaire et d'un statut (défaut ExecutionDesTravaux), avec ACL.
+     */
+    @GetMapping("/ot-externes/by-affaire/{affaireId}")
+    public ResponseEntity<List<OtExterneDTO>> getOtExternesByAffaire(
+        @PathVariable Long affaireId,
+        @RequestParam(value = "statut", required = false, defaultValue = "ExecutionDesTravaux") StatutOtExterne statut,
+        @RequestParam(value = "search", required = false, defaultValue = "") String search,
+        @org.springdoc.api.annotations.ParameterObject Pageable pageable
+    ) {
+        log.debug("REST request to get OtExternes by affaireId : {} and statut : {}", affaireId, statut);
+        Page<OtExterneDTO> page = otExterneService.findByAffaire(affaireId, statut, search, pageable);
+        HttpHeaders headers = PaginationUtil.generatePaginationHttpHeaders(ServletUriComponentsBuilder.fromCurrentRequest(), page);
+        return ResponseEntity.ok().headers(headers).body(page.getContent());
+    }
+
+    /**
      * {@code GET  /ot-externes/:id} : get the "id" otExterne.
      *
      * @param id the id of the otExterneDTO to retrieve.

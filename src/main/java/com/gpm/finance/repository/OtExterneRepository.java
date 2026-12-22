@@ -90,4 +90,35 @@ public interface OtExterneRepository extends JpaRepository<OtExterne, Long> {
         @Param("sidIds") List<Long> sidIds,
         Pageable pageable
     );
+
+    // ADMIN : tous les OT externes d'une affaire avec le statut cible, filtrés par référence
+    @Query(
+        "select a from OtExterne a where a.affaireId = :affaireId " +
+            "and a.statut = :statut " +
+            "and lower(a.reference) like lower(concat('%', :search, '%'))"
+    )
+    Page<OtExterne> findByAffaireIdAndStatutAndSearch(
+        @Param("affaireId") Long affaireId,
+        @Param("statut") com.gpm.finance.domain.enumeration.StatutOtExterne statut,
+        @Param("search") String search,
+        Pageable pageable
+    );
+
+    // Utilisateur normal : OT externes d'une affaire avec le statut cible, filtrés par référence et ACL OTEXTERNE
+    @Query(
+        "select a from OtExterne a where a.affaireId = :affaireId " +
+            "and a.statut = :statut " +
+            "and lower(a.reference) like lower(concat('%', :search, '%')) " +
+            "and a.id in (" +
+            "  select e.objectId from AclEntry e where e.objectType = 'OTEXTERNE'" +
+            "  and e.sidId in :sidIds and (e.canRead = true or e.canWrite = true)" +
+            ")"
+    )
+    Page<OtExterne> findAccessibleByAffaireIdAndStatutAndSearch(
+        @Param("affaireId") Long affaireId,
+        @Param("statut") com.gpm.finance.domain.enumeration.StatutOtExterne statut,
+        @Param("search") String search,
+        @Param("sidIds") List<Long> sidIds,
+        Pageable pageable
+    );
 }
